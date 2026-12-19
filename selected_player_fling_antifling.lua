@@ -61,9 +61,9 @@ local function WipeCharacterVelocity(char)
     end
 end
 
--- Smooth, Non-Anchoring Stabilizer so repeat flings NEVER break or cancel network packets
+-- Smooth, Non-Anchoring Stabilizer so repeat s NEVER break or cancel network packets
 local function StabilizeCharacter(targetCFrame)
-    DisconnectFlingConns()
+    DisconnectConns()
 
     local myChar, myHRP, myHum = GetCharParts(P)
     if not myChar or not myHRP then return end
@@ -89,7 +89,7 @@ local function StabilizeCharacter(targetCFrame)
     local _, yRot, _ = safeCF:ToEulerAnglesYXZ()
     local cleanCF = CFrame.new(safeCF.Position + Vector3.new(0, 0.4, 0)) * CFrame.Angles(0, yRot, 0)
 
-    -- Stabilize across 8 frames without anchoring so physics engine stays awake for repeat flings
+    -- Stabilize across 8 frames without anchoring so physics engine stays awake for repeat s
     for _ = 1, 8 do
         myChar, myHRP, myHum = GetCharParts(P)
         if not myHRP then break end
@@ -106,26 +106,26 @@ local function StabilizeCharacter(targetCFrame)
         myHum:ChangeState(Enum.HumanoidStateType.Running)
     end
 end
-local function ExecuteFlingOnPlayer(targetPlr, isPartOfFlingAll)
+local function ExecuteOnPlayer(targetPlr, isPartOfAll)
     if not targetPlr or targetPlr == P then return end
 
     local myChar, myHRP, myHum = GetCharParts(P)
     local tChar, tHRP, tHum = GetCharParts(targetPlr)
 
     if not myHRP or not myHum then
-        if not isPartOfFlingAll then
+        if not isPartOfAll then
             Notify("Error", "Your character is not loaded!", Color3.fromRGB(255, 60, 60))
         end
         return
     end
     if not tHRP or (tHum and tHum.Health <= 0) then
-        if not isPartOfFlingAll then
+        if not isPartOfAll then
             Notify("Error", targetPlr.Name .. " is not alive or has no RootPart!", Color3.fromRGB(255, 60, 60))
         end
         return
     end
 
-    DisconnectFlingConns()
+    DisconnectConns()
     S.IsFlinging = true
 
     if not isPartOfFlingAll then
@@ -147,9 +147,9 @@ local function ExecuteFlingOnPlayer(targetPlr, isPartOfFlingAll)
         myHum:SetStateEnabled(Enum.HumanoidStateType.Seated, false)
     end)
 
-    StatusLabel.Text = "Status: Flinging " .. targetPlr.Name .. "..."
+    StatusLabel.Text = "Status: Proses " .. targetPlr.Name .. "..."
     if not isPartOfFlingAll then
-        Notify("Fling Started", "Teleporting behind " .. targetPlr.Name .. "!", Color3.fromRGB(255, 60, 90))
+        Notify("Auto Win Started", "Teleporting behind " .. targetPlr.Name .. "!", Color3.fromRGB(255, 60, 90))
     end
 
     local flingStartTick = tick()
@@ -287,15 +287,15 @@ local function ExecuteFlingOnPlayer(targetPlr, isPartOfFlingAll)
     if not isPartOfFlingAll then
         StabilizeCharacter(S.SafeCFrame)
         S.IsFlinging = false
-        StatusLabel.Text = "Status: Idle - Ready to Fling"
+        StatusLabel.Text = "Status: Idle - Ready"
         if not S.ManualStop then
-            Notify("Fling Complete", "Target flung & returned to safe spot!", Color3.fromRGB(45, 225, 140))
+            Notify("Proses Complete", "Target flung & returned to safe spot!", Color3.fromRGB(45, 225, 140))
         end
     end
 end
 local function FlingTarget(targetPlr)
     if S.IsFlinging then
-        Notify("Busy", "Sedang fling. Tunggu sampai selesai.")
+        Notify("Busy", "Sedang proses. Tunggu sampai selesai.")
         return
     end
     task.spawn(function()
@@ -307,7 +307,7 @@ local function FlingTarget(targetPlr)
             StabilizeCharacter(S.SafeCFrame)
             S.IsFlinging = false
             Notify("Idle - pilih player")
-            warn("Fling Error: " .. tostring(err))
+            warn("Proses Error: " .. tostring(err))
         end
     end)
 end
@@ -376,7 +376,7 @@ local function WatchPlayer(player)
         if linear > 100 or angular > 50 then
             if not detected then
                 detected = true
-                AntiFlingMessage("Fling detected: " .. player.Name .. " — neutralizing.")
+                AntiFlingMessage("PRoses detected: " .. player.Name .. " — neutralizing.")
             end
             NeutralizeCharacter(character, root)
         elseif linear < 50 and angular < 25 then
@@ -471,7 +471,7 @@ StatusLabel = Instance.new("TextLabel")
 StatusLabel.Size = UDim2.new(1, -20, 0, 22)
 StatusLabel.Position = UDim2.fromOffset(10, 39)
 StatusLabel.BackgroundTransparency = 1
-StatusLabel.Text = "Tap nama player untuk fling"
+StatusLabel.Text = "Tap nama player untuk win"
 StatusLabel.TextColor3 = Color3.fromRGB(170, 175, 190)
 StatusLabel.Font = Enum.Font.Gotham
 StatusLabel.TextSize = 11
@@ -512,7 +512,7 @@ local function RefreshList()
             Instance.new("UICorner", item).CornerRadius = UDim.new(0, 7)
             item.MouseButton1Click:Connect(function()
                 if plr.Parent then
-                    Notify("Fling: " .. plr.Name)
+                    Notify("Proses: " .. plr.Name)
                     FlingTarget(plr)
                 end
             end)
